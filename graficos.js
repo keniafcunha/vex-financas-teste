@@ -1,22 +1,28 @@
 function chartCard(title,sub,right,body){return '<div class="chart-card"><div class="chart-head"><div><h3>'+title+'</h3><div class="chart-sub">'+sub+'</div></div>'+right+'</div>'+body+'</div>';}
+function kfmt(v){if(v>=1000){var s=(v/1000).toFixed(1).replace('.',',').replace(',0','');return s+'k';}return String(Math.round(v));}
 function chartBars(keys,cur){
 var max=1;keys.forEach(function(k){var h=state.hist[k];if(h)max=Math.max(max,h.rec,h.desp);});
-var top=max*1.2,W=560,base=200,topY=26,gw=W/keys.length,bw=20,gap=8;
-var s='<svg viewBox="0 0 560 236" role="img">';
-for(var g=0;g<3;g++){var y=base-(base-topY)*((g+1)/3);s+='<line x1="0" y1="'+y.toFixed(1)+'" x2="'+W+'" y2="'+y.toFixed(1)+'" stroke="#eef1f8"/>';}
+var top=max*1.25,W=560,base=198,topY=26,padL=40,padR=8,plotW=W-padL-padR,gw=plotW/keys.length,bw=20,gap=8;
+var s='<svg viewBox="0 0 560 244" role="img">';
+for(var g=0;g<3;g++){var val=top*(g+1)/3,y=base-(base-topY)*((g+1)/3);
+s+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#eef1f8"/>';
+s+='<text x="'+(padL-7)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="#9aa7bd">'+kfmt(val)+'</text>';}
+s+='<text x="'+(padL-7)+'" y="'+(base+3.5)+'" text-anchor="end" font-size="9.5" fill="#9aa7bd">0</text>';
 keys.forEach(function(k,i){
 var h=state.hist[k];if(!h)return;
-var act=k===cur,cx=gw*i+gw/2;
+var act=k===cur,x0i=padL+gw*i,cx=x0i+gw/2;
 var rH=(base-topY)*h.rec/top,dH=(base-topY)*h.desp/top;
-if(act)s+='<rect x="'+(gw*i+5).toFixed(1)+'" y="'+(topY-14)+'" width="'+(gw-10).toFixed(1)+'" height="'+(base-topY+34)+'" rx="16" fill="#f4f3ff"/>';
+if(act)s+='<rect x="'+(x0i+4).toFixed(1)+'" y="'+(topY-16)+'" width="'+(gw-8).toFixed(1)+'" height="'+(base-topY+40)+'" rx="16" fill="#f4f3ff"/>';
 s+='<rect x="'+(cx-bw-gap/2).toFixed(1)+'" y="'+(base-rH).toFixed(1)+'" width="'+bw+'" height="'+rH.toFixed(1)+'" rx="6" fill="'+(act?'#12c48b':'#b3ebd9')+'"/>';
 s+='<rect x="'+(cx+gap/2).toFixed(1)+'" y="'+(base-dH).toFixed(1)+'" width="'+bw+'" height="'+dH.toFixed(1)+'" rx="6" fill="'+(act?'#ff5d8f':'#ffc6d7')+'"/>';
-s+='<text x="'+cx.toFixed(1)+'" y="'+(base+26)+'" text-anchor="middle" font-size="12" font-weight="'+(act?'800':'600')+'" fill="'+(act?'#141b2d':'#6b7a93')+'">'+MON3[+k.slice(5,7)-1]+'</text>';
+s+='<text x="'+(cx-gap/2-bw/2).toFixed(1)+'" y="'+(base-rH-6).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="'+(act?'800':'600')+'" fill="'+(act?'#0a9a6c':'#86bfa9')+'">'+kfmt(h.rec)+'</text>';
+s+='<text x="'+(cx+gap/2+bw/2).toFixed(1)+'" y="'+(base-dH-6).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="'+(act?'800':'600')+'" fill="'+(act?'#d63a58':'#d9a2b3')+'">'+kfmt(h.desp)+'</text>';
+s+='<text x="'+cx.toFixed(1)+'" y="'+(base+24)+'" text-anchor="middle" font-size="12" font-weight="'+(act?'800':'600')+'" fill="'+(act?'#141b2d':'#6b7a93')+'">'+MON3[+k.slice(5,7)-1]+'</text>';
 });
 return s+'</svg>';
 }
 function chartLine(keys,cur){
-var W=560,x0=26,x1=534,yT=58,yB=176,n=keys.length;
+var W=560,x0=30,x1=524,yT=66,yB=182,n=keys.length;
 var vals=keys.map(function(k){return state.balances[k];}).filter(function(v){return v!=null;});
 if(!vals.length)return '<div class="empty">Sem dados.</div>';
 var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);if(max===min)max=min+1;
@@ -30,7 +36,9 @@ s+='<path d="'+line+'" fill="none" stroke="#6d5efc" stroke-width="3" stroke-line
 co.forEach(function(o){
 var act=o.k===cur;
 s+='<circle cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(act?6:3.5)+'" fill="'+(act?'#6d5efc':'#fff')+'" stroke="#6d5efc" stroke-width="2.5"/>';
-if(act)s+='<rect x="'+(o.x-46).toFixed(1)+'" y="'+(o.y-38).toFixed(1)+'" width="92" height="24" rx="12" fill="#141b2d"/><text x="'+o.x.toFixed(1)+'" y="'+(o.y-22).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+fmtShort(o.v)+'</text>';
+if(act){var px=Math.min(Math.max(o.x-46,4),456);
+s+='<rect x="'+px.toFixed(1)+'" y="'+(o.y-40).toFixed(1)+'" width="92" height="24" rx="12" fill="#141b2d"/><text x="'+(px+46).toFixed(1)+'" y="'+(o.y-24).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">'+fmtShort(o.v)+'</text>';}
+else s+='<text x="'+Math.min(Math.max(o.x,26),534).toFixed(1)+'" y="'+(o.y-12).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b7a93">'+kfmt(o.v)+'</text>';
 s+='<text x="'+o.x.toFixed(1)+'" y="'+(yB+26)+'" text-anchor="middle" font-size="12" font-weight="'+(act?'800':'600')+'" fill="'+(act?'#141b2d':'#6b7a93')+'">'+MON3[+o.k.slice(5,7)-1]+'</text>';
 });
 return s+'</svg>';
@@ -39,12 +47,15 @@ function donutBlock(cats){
 var total=0;cats.forEach(function(c){total+=c[1];});
 var C2=2*Math.PI*62,acc=0;
 var s='<div class="donut-wrap"><svg viewBox="0 0 200 200" class="donut-svg">';
+var labs='';
 cats.forEach(function(c){
 if(!c[1])return;
-var col=CATC[c[0]]||'#8b97b3',len=C2*c[1]/total;
+var col=CATC[c[0]]||'#8b97b3',len=C2*c[1]/total,frac=c[1]/total;
 s+='<circle cx="100" cy="100" r="62" fill="none" stroke="'+col+'" stroke-width="26" stroke-dasharray="'+len.toFixed(2)+' '+(C2-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90 100 100)"/>';
+if(frac>=0.07){var mid=((acc+len/2)/C2)*Math.PI*2-Math.PI/2;labs+='<text x="'+(100+Math.cos(mid)*62).toFixed(1)+'" y="'+(100+Math.sin(mid)*62+4).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+Math.round(frac*100)+'%</text>';}
 acc+=len;
 });
+s+=labs;
 s+='<text x="100" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="#6b7a93">despesas</text>';
 s+='<text x="100" y="119" text-anchor="middle" font-size="17" font-weight="800" fill="#141b2d">'+fmtShort(total)+'</text></svg>';
 var lg='<div class="lg">';
@@ -58,8 +69,8 @@ return s+lg+'</div>';
 function budgetList(cats){
 var map={};cats.forEach(function(c){map[c[0]]=c[1];});
 return state.budgets.map(function(b){
-var sp=map[b.n]||0,over=sp>b.p,pc=Math.min(100,Math.round(sp/Math.max(b.p,sp)*100));
-return '<div class="b-row"><div class="b-top"><div>'+b.n+'</div><div class="'+(over?'neg':'muted')+'">'+fmtMoney(sp)+' / '+fmtMoney(b.p)+'</div></div><div class="b-track"><div class="b-fill" style="width:'+pc+'%;background:'+(over?'linear-gradient(90deg,#f2546b,#ff8fa3)':(CATC[b.n]||'#6d5efc'))+'"></div></div></div>';
+var sp=map[b.n]||0,over=sp>b.p,pc=Math.min(100,Math.round(sp/Math.max(b.p,sp)*100)),real=Math.round(sp/b.p*100);
+return '<div class="b-row"><div class="b-top"><div>'+b.n+' <span class="muted" style="font-weight:600">· '+real+'%</span></div><div class="'+(over?'neg':'muted')+'">'+fmtMoney(sp)+' / '+fmtMoney(b.p)+'</div></div><div class="b-track"><div class="b-fill" style="width:'+pc+'%;background:'+(over?'linear-gradient(90deg,#f2546b,#ff8fa3)':(CATC[b.n]||'#6d5efc'))+'"></div></div></div>';
 }).join('');
 }
 function delta(cur,prev,inv){
