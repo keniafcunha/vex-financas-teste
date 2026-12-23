@@ -106,7 +106,7 @@ var goalRows=state.goals.map(function(g){
 var pc=pctOf(g.s,g.t);
 return '<div style="padding:11px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:13.5px"><div>'+g.n+'</div><div class="muted">'+pc+'%</div></div><div class="progress accent" style="margin:8px 0 6px"><i style="width:'+pc+'%"></i></div><div class="muted small">'+fmtMoney(g.s)+' de '+fmtMoney(g.t)+'</div></div>';
 }).join('');
-return '<div class="sec-title">Visão geral <span>'+MONTHS[m-1]+' de '+y+'</span></div>'
+return heroBlock(h,m,y)+'<div class="sec-title">Visão geral <span>'+MONTHS[m-1]+' de '+y+'</span></div>'
 +'<div class="grid cols-3">'+kpis+'</div>'
 +'<div class="sec-title">Gráficos</div>'
 +'<div class="grid cols-2">'
@@ -125,3 +125,9 @@ return '<div class="sec-title">Visão geral <span>'+MONTHS[m-1]+' de '+y+'</span
 +'<div class="chart-card"><div class="chart-head"><div><h3>Progresso das metas</h3><div class="chart-sub">quanto falta para cada objetivo</div></div></div>'+goalRows+'<a class="btn btn-soft" style="margin-top:10px" href="#/metas">Ver metas</a></div>'
 +'</div>';
 };
+
+function heroBlock(h,m,y){
+var s=h.rec-h.desp;
+var txt=s>=0?('Você está no azul: sobraram '+fmtMoney(s)+' neste mês.'):('As despesas passaram das receitas em '+fmtMoney(-s)+'.');
+return '<div class="card" style="background:linear-gradient(120deg,#6d5efc,#9a7bff 42%,#ff5d8f);color:#fff;border:none;box-shadow:0 14px 30px rgba(109,94,252,.28)"><div style="font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.85">'+MONTHS[m-1]+' de '+y+'</div><div style="font-size:22px;font-weight:800;margin:6px 0">Olá, Kenia 👋</div><div style="font-size:13.5px;opacity:.95;max-width:520px">'+txt+'</div></div>';
+}
