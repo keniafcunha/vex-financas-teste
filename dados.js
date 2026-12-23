@@ -14,9 +14,10 @@ hist:{
 '2026-09':{rec:7480,desp:6740,pend:610,cats:[['Moradia',2300],['Alimentação',1710],['Transporte',610],['Lazer',520],['Saúde',380],['Assinaturas',139],['Outros',1081]]},
 '2026-10':{rec:7820,desp:6380,pend:480,cats:[['Moradia',2450],['Alimentação',1690],['Transporte',520],['Lazer',440],['Saúde',300],['Assinaturas',139],['Outros',841]]},
 '2026-11':{rec:7860,desp:6070,pend:355.2,cats:[['Moradia',2500],['Alimentação',1640],['Transporte',430],['Lazer',350],['Saúde',280],['Assinaturas',139],['Outros',731]]},
-'2026-12':{rec:6320,desp:5519,pend:512.4,cats:[['Moradia',2500],['Alimentação',1890],['Transporte',420],['Lazer',310],['Saúde',260],['Assinaturas',139],['Outros',0]]}
+'2026-12':{rec:6320,desp:5519,pend:512.4,cats:[['Moradia',2500],['Alimentação',1890],['Transporte',420],['Lazer',310],['Saúde',260],['Assinaturas',139],['Outros',0]]},
+'2027-01':{rec:7150,desp:5980,pend:300,cats:[['Moradia',2500],['Alimentação',1720],['Transporte',560],['Lazer',380],['Saúde',300],['Assinaturas',139],['Outros',381]]}
 },
-balances:{'2026-06':12180,'2026-07':13420,'2026-08':14980,'2026-09':15720,'2026-10':17160,'2026-11':18949.5,'2026-12':19750.5},
+balances:{'2026-06':12180,'2026-07':13420,'2026-08':14980,'2026-09':15720,'2026-10':17160,'2026-11':18949.5,'2026-12':19750.5,'2027-01':20920.5},
 accounts:[{id:'a1',n:'Conta Nubank',k:'Conta corrente',b:4820.5},{id:'a2',n:'Itaú',k:'Conta corrente',b:2350},{id:'a3',n:'Carteira',k:'Dinheiro',b:180},{id:'a4',n:'Reserva CDB',k:'Investimento',b:12400}],
 cards:[{n:'Nubank Ultravioleta',brand:'Mastercard',lim:12000,open:2184.37,due:'2026-12-28'},{n:'Itaú Click',brand:'Visa',lim:6000,open:764.9,due:'2027-01-05'},{n:'Mercado Pago',brand:'Mastercard',lim:3000,open:213.45,due:'2027-01-10'}],
 third:[{n:'Marina Souza',v:320,note:'Almoço + ingressos'},{n:'João Pedro',v:150,note:'Parcela do presente'},{n:'Carla Mendes',v:89.9,note:'Farmácia'}],
