@@ -170,3 +170,114 @@ function renderNav(cur){nav.innerHTML=PAGES.map(function(p){return '<a href="#/'
 function head(title,sub){return '<div class="page-head"><div><h2 style="font-size:19px">'+title+'</h2><p>'+sub+'</p></div><button class="btn btn-soft" data-add>+ Lançamento</button></div>';}
 function tile(label,val,ic){return '<div class="card stat"><div class="stat-ic">'+svg(ic)+'</div><div class="stat-label">'+label+'</div><div class="stat-val">'+val+'</div></div>';}
 var V={};
+V.dashboard=function(){
+var saldo=0,faturas=0,receber=0;
+state.accounts.forEach(function(a){saldo+=a.balance;});
+state.cards.forEach(function(c){faturas+=c.open;});
+state.thirdParties.forEach(function(t){receber+=t.amount;});
+return '<section class="card hero"><div class="eyebrow">Estrutura base pronta</div><h2>Olá, '+String(state.profile.name).split(' ')[0]+' 👋</h2><p class="lede">Identidade visual, navegação e componentes do Vex Finanças criados. O painel completo — indicadores, gráficos, próximos vencimentos e metas — chega no Prompt 01.</p><div class="chips"><span class="chip">Saldo total disponível</span><span class="chip">Receitas do mês</span><span class="chip">Despesas do mês</span><span class="chip">Faturas abertas</span><span class="chip">A receber de terceiros</span><span class="chip">Despesas pendentes</span></div></section>'
++'<section class="grid cols-4" style="margin-top:16px">'+tile('Saldo total disponível',fmtMoney(saldo),'contas')+tile('Faturas abertas',fmtMoney(faturas),'cartoes')+tile('A receber de terceiros',fmtMoney(receber),'terceiros')+tile('Metas ativas',state.goals.length+' metas','metas')+'</section>';
+};
+V.lancamentos=function(){
+var m=MONTHS[+state.period.split('-')[1]-1];
+var rows=state.transactions.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).map(function(t){
+var sign=t.type==='receita'?'+ ':'- ';
+return '<div class="list-row"><div class="list-ic">'+svg('lancamentos')+'</div><div class="grow"><div style="font-weight:600">'+t.desc+'</div><div class="muted small">'+t.cat+' · '+t.account+'</div></div><div class="right"><div class="'+(t.type==='receita'?'pos':'neg')+'" style="font-weight:700">'+sign+fmtMoney(t.amount)+'</div><div class="muted small">'+fmtDate(t.date)+'</div></div></div>';
+}).join('');
+return head('Lançamentos de '+m,'Prévia com dados demonstrativos. Filtros, edição e categorias chegam nas próximas etapas.')+'<div class="card list">'+rows+'</div>';
+};
+V.cartoes=function(){
+var cards=state.cards.map(function(c){
+var p=pctOf(c.open,c.limit);
+return '<div class="card"><div class="eyebrow">'+c.brand+'</div><h3 style="font-size:16px;margin:6px 0 14px">'+c.name+'</h3><div class="muted small">Fatura aberta</div><div style="font-size:22px;font-weight:700;margin:2px 0 12px">'+fmtMoney(c.open)+'</div><div class="progress accent"><i style="width:'+p+'%"></i></div><div class="muted small" style="margin-top:6px">'+p+'% do limite de '+fmtMoney(c.limit)+'</div><div style="margin-top:14px"><span class="tag">Vence '+fmtDate(c.due)+'</span></div></div>';
+}).join('');
+return head('Cartões','Faturas abertas e limites. O detalhamento por cartão vem na próxima etapa.')+'<div class="grid cols-3">'+cards+'</div>';
+};
+V.terceiros=function(){
+var rows=state.thirdParties.map(function(t){
+return '<div class="list-row"><div class="list-ic">'+svg('terceiros')+'</div><div class="grow"><div style="font-weight:600">'+t.name+'</div><div class="muted small">'+t.note+'</div></div><div class="right"><div class="pos" style="font-weight:700">'+fmtMoney(t.amount)+'</div><span class="tag badge-pos">a receber</span></div></div>';
+}).join('');
+return head('Terceiros','Quem deve para você. Cadastro e quitação de valores na próxima etapa.')+'<div class="card list">'+rows+'</div>';
+};
+V.metas=function(){
+var rows=state.goals.map(function(g){
+var p=pctOf(g.saved,g.target);
+return '<div class="list-row"><div class="list-ic">'+svg('metas')+'</div><div class="grow"><div style="display:flex;justify-content:space-between;gap:10px"><div style="font-weight:600">'+g.name+'</div><div class="muted small" style="font-weight:700">'+p+'%</div></div><div class="progress" style="margin:8px 0 6px"><i style="width:'+p+'%"></i></div><div class="muted small">'+fmtMoney(g.saved)+' de '+fmtMoney(g.target)+'</div></div></div>';
+}).join('');
+return head('Metas','Acompanhamento do que você está construindo. Criação e aportes na próxima etapa.')+'<div class="card list">'+rows+'</div>';
+};
+V.orcamentos=function(){
+var rows=state.budgets.map(function(b){
+var over=b.spent>b.planned;var p=pctOf(b.spent,b.planned);
+return '<div class="list-row"><div class="list-ic">'+svg('orcamentos')+'</div><div class="grow"><div style="display:flex;justify-content:space-between;gap:10px"><div style="font-weight:600">'+b.name+'</div><div class="small '+(over?'neg':'muted')+'" style="font-weight:700">'+fmtMoney(b.spent)+' / '+fmtMoney(b.planned)+'</div></div><div class="progress '+(over?'warn':'')+'" style="margin-top:8px"><i style="width:'+p+'%"></i></div></div></div>';
+}).join('');
+return head('Orçamentos','Planejado x realizado por categoria. Edição de limites na próxima etapa.')+'<div class="card list">'+rows+'</div>';
+};
+V.relatorios=function(){
+return head('Relatórios','Visualizações e exportações dos seus dados. Esta área será construída nas próximas etapas.')+'<div class="card"><div class="eyebrow">Em breve</div><div class="chips"><span class="chip">Receitas x despesas</span><span class="chip">Evolução do saldo</span><span class="chip">Despesas por categoria</span><span class="chip">Orçado x realizado</span><span class="chip">Exportar CSV</span></div></div>';
+};
+V.importacoes=function(){
+return head('Importações','Traga extratos e faturas (OFX, CSV). O assistente de importação vem em uma próxima etapa.')+'<div class="empty"><div class="list-ic" style="margin:0 auto 10px">'+svg('importacoes')+'</div><strong style="color:var(--ink)">Arraste o arquivo aqui</strong><div class="small" style="margin-top:4px">ou toque para escolher um arquivo do aparelho</div></div>';
+};
+V.contas=function(){
+var total=0;state.accounts.forEach(function(a){total+=a.balance;});
+var rows=state.accounts.map(function(a){
+return '<div class="list-row"><div class="list-ic">'+svg('contas')+'</div><div class="grow"><div style="font-weight:600">'+a.name+'</div><div class="muted small">'+a.type+'</div></div><div style="font-weight:700">'+fmtMoney(a.balance)+'</div></div>';
+}).join('');
+return head('Contas','Saldos das suas contas. Saldo total: '+fmtMoney(total)+'. Cadastro e conciliação na próxima etapa.')+'<div class="card list">'+rows+'</div>';
+};
+V.config=function(){
+return head('Configurações','Perfil, preferências e backup dos dados. Em construção nas próximas etapas.')+'<div class="card" style="display:flex;align-items:center;gap:12px"><div class="avatar">K</div><div><div style="font-weight:600">Kenia Cunha</div><div class="muted small">Perfil pessoal · moeda BRL</div></div></div>';
+};
+function render(){
+var id=(location.hash||'').replace('#/','')||'dashboard';
+var found=null;
+PAGES.forEach(function(p){if(p.id===id)found=p;});
+if(!found){id='dashboard';found=PAGES[0];}
+$('pageTitle').textContent=found.t;
+var pp=state.period.split('-');
+$('subTitle').textContent='Vex Finanças · '+MONTHS[+pp[1]-1]+' de '+pp[0];
+renderNav(id);
+content.innerHTML=(V[id]||function(){return '';})();
+closeSidebar();
+}
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show');}
+$('menuBtn').innerHTML=svg('menu');
+$('menuBtn').onclick=function(){sidebar.classList.add('open');overlay.classList.add('show');};
+overlay.onclick=closeSidebar;
+window.addEventListener('hashchange',render);
+var mSel=$('selMonth'),ySel=$('selYear'),i;
+for(i=0;i<12;i++){mSel.appendChild(new Option(cap(MONTHS[i]),String(i+1)));}
+for(i=2024;i<=2028;i++){ySel.appendChild(new Option(String(i),String(i)));}
+var p0=state.period.split('-');
+mSel.value=String(+p0[1]);ySel.value=p0[0];
+function setPeriod(){var mm=String(mSel.value);if(mm.length<2)mm='0'+mm;state.period=ySel.value+'-'+mm;save();render();}
+mSel.onchange=setPeriod;ySel.onchange=setPeriod;
+var acc=$('fAcc');
+state.accounts.forEach(function(a){acc.appendChild(new Option(a.name,a.name));});
+state.cards.forEach(function(c){acc.appendChild(new Option(c.name,c.name));});
+var dlg=$('dlg'),etype='despesa';
+function openDlg(){$('fDate').value=new Date().toISOString().slice(0,10);dlg.showModal();}
+$('fab').onclick=openDlg;
+document.addEventListener('click',function(e){
+if(e.target.closest('[data-add]'))openDlg();
+var sb=e.target.closest('#segType .seg-btn');
+if(sb){etype=sb.getAttribute('data-v');var bs=$('segType').querySelectorAll('.seg-btn');for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',bs[k]===sb);}}
+});
+$('dlgX').onclick=function(){dlg.close();};
+$('dlgCancel').onclick=function(){dlg.close();};
+function resetSeg(){var bs=$('segType').querySelectorAll('.seg-btn');for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',bs[k].getAttribute('data-v')==='despesa');}}
+$('entryForm').addEventListener('submit',function(ev){
+ev.preventDefault();
+var val=parseFloat($('fVal').value);
+if(!val||val<=0){$('fVal').focus();return;}
+state.transactions.unshift({id:'x'+Date.now(),date:$('fDate').value,desc:($('fDesc').value||'Lançamento'),cat:$('fCat').value,account:$('fAcc').value,type:etype,amount:Math.round(val*100)/100});
+save();dlg.close();$('entryForm').reset();etype='despesa';resetSeg();toast('Lançamento salvo (demonstração) ✓');render();
+});
+var tTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(function(){t.classList.remove('show');},2400);}
+render();
+})();
+</script>
+</body>
+</html>
