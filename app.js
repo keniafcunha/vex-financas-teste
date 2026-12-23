@@ -10,8 +10,6 @@ var id=raw||'dashboard',found=null;
 PAGES.forEach(function(p){if(p.id===id)found=p;});
 if(!found){id='dashboard';found=PAGES[0];}
 $('pageTitle').textContent=found.t;
-var pp=state.period.split('-');
-$('subTitle').textContent='Vex Finanças · '+MONTHS[+pp[1]-1]+' de '+pp[0];
 renderNav(id);
 content.innerHTML=(V[id]||function(){return '';})();
 closeSidebar();
