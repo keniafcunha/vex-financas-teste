@@ -140,6 +140,23 @@ a{color:inherit}
 @media(max-width:560px){.cols-3{grid-template-columns:1fr 1fr;gap:12px}.kpi{padding:14px;border-radius:18px}.kpi-val{font-size:18px}.tb-title h1{font-size:17px}.cols-4{grid-template-columns:1fr 1fr}}
 .page-title{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(90deg,#6d5efc,#ff5d8f 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:560px){.page-title{font-size:21px}.topbar{gap:8px}.period .control{padding:8px 6px;font-size:13px}}
+.calc{margin-top:8px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px}
+.calc-in{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;font-weight:800;text-align:right}
+.calc-out{font-size:13px;font-weight:800;color:var(--v);text-align:right;margin:6px 2px 8px;min-height:17px}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calc-keys button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 0;font-size:17px;font-weight:700;cursor:pointer}
+.calc-keys button:active{background:#ece9ff}
+.calc-keys .k-op{color:var(--v)}
+.calc-keys .k-eq{background:linear-gradient(135deg,#6d5efc,#9a7bff);color:#fff;border:none}
+.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.chk input{width:18px;height:18px;accent-color:#6d5efc;flex:none}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.filter-chips a{text-decoration:none;padding:7px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
+.filter-chips a.on{background:linear-gradient(135deg,#6d5efc,#9a7bff);color:#fff;border-color:transparent}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh);min-width:0}
+.stat b{display:block;font-size:15px;font-weight:800;margin-top:3px}
+@media(max-width:560px){.stat b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -167,8 +184,25 @@ a{color:inherit}
 <div class="modal-body">
 <div class="seg" id="segType"><button type="button" class="seg-btn on" data-v="despesa">Despesa</button><button type="button" class="seg-btn" data-v="receita">Receita</button></div>
 <div class="field"><label for="fDesc">Descrição</label><input id="fDesc" placeholder="Ex.: Supermercado" required></div>
-<div class="row2"><div class="field"><label for="fVal">Valor (R$)</label><input id="fVal" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required></div><div class="field"><label for="fDate">Data</label><input id="fDate" type="date" required></div></div>
+<div class="field"><label for="fVal">Valor (R$)</label><div style="display:flex;gap:8px"><input id="fVal" style="flex:1;min-width:0" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required><button type="button" class="btn btn-soft" id="calcBtn">Calculadora</button></div>
+<div class="calc" id="calcBox" style="display:none">
+<input class="calc-in" id="calcExpr" inputmode="none" placeholder="Ex.: 20×4" autocomplete="off" aria-label="Conta">
+<div class="calc-out" id="calcOut"></div>
+<div class="calc-keys" id="calcKeys">
+<button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="k-op" data-k="÷">÷</button>
+<button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="k-op" data-k="×">×</button>
+<button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="k-op" data-k="−">−</button>
+<button type="button" data-k="0">0</button><button type="button" data-k=",">,</button><button type="button" data-k="⌫">⌫</button><button type="button" class="k-op" data-k="+">+</button>
+<button type="button" data-k="C" style="grid-column:span 3">Limpar</button><button type="button" class="k-eq" data-k="=">=</button>
+</div>
+</div></div>
+<div class="field"><label for="fDate">Data</label><input id="fDate" type="date" required></div>
 <div class="row2"><div class="field"><label for="fCat">Categoria</label><select id="fCat"><option>Alimentação</option><option>Moradia</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Assinaturas</option><option>Salário</option><option>Outros</option></select></div><div class="field"><label for="fAcc">Conta ou cartão</label><select id="fAcc"></select></div></div>
+<div id="cardOpts" style="display:none">
+<div class="field"><label>No cartão de crédito</label><div class="seg" id="segParc"><button type="button" class="seg-btn on" data-v="vista">À vista</button><button type="button" class="seg-btn" data-v="parc">Parcelado</button></div></div>
+<div class="field" id="parcField" style="display:none"><label for="fParc">Número de parcelas</label><input id="fParc" type="number" min="2" max="48" step="1" value="2" inputmode="numeric"><div class="calc-out" id="parcPrev" style="text-align:left"></div></div>
+</div>
+<label class="chk"><input type="checkbox" id="fRec"> Recorrente — repete todo mês</label>
 </div>
 <div class="modal-foot"><button type="button" class="btn btn-ghost" id="dlgCancel">Cancelar</button><button type="submit" class="btn btn-primary">Salvar lançamento</button></div>
 </form>
@@ -176,7 +210,7 @@ a{color:inherit}
 <div class="toast" id="toast"></div>
 <script src="dados.js"></script>
 <script src="graficos4.js"></script>
-<script src="telas.js"></script>
-<script src="app3.js"></script>
+<script src="telas5.js"></script>
+<script src="app5.js"></script>
 </body>
 </html>
