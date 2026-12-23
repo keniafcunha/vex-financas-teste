@@ -55,7 +55,9 @@ function setType(v){etype=v;var bs=$('segType').querySelectorAll('.seg-btn');for
 function openDlg(){$('fDate').value=new Date().toISOString().slice(0,10);syncCard();dlg.showModal();}
 var cExpr='';
 function calcEval(s){
- var t=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/[^0-9+\-*/().\s]/g,'');
+ var mm={'×':'*','÷':'/','−':'-',',':'.'};
+ var t='';
+ for(var jj=0;jj<s.length;jj++){var cc=s.charAt(jj);var nc=mm[cc]||cc;if('0123456789+-*/(). '.indexOf(nc)>=0)t+=nc;}
  if(!t.trim())return null;
  try{var r=Function('"use strict";return ('+t+')')();if(typeof r==='number'&&isFinite(r))return r;}catch(e){}
  return null;
