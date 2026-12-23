@@ -40,7 +40,7 @@ if(Q.cartao){
   if(mm!==curM){
    curM=mm;
    var tot=0;list.forEach(function(x){if(x.t.d.slice(0,7)===mm)tot+=x.t.v;});
-   rows+='<div class="sec-title" style="display:flex;justify-content:space-between;align-items:baseline"><span>'+MONTHS[+mm.slice(5,7)-1]+' de '+mm.slice(0,4)+'</span><span class="muted small">'+fmtMoney(tot)+'</span></div>';
+   rows+='<div class="sec-title" style="display:flex;justify-content:space-between;align-items:baseline"><b>'+MONTHS[+mm.slice(5,7)-1]+' de '+mm.slice(0,4)+'</b><i class="muted small" style="font-style:normal">'+fmtMoney(tot)+'</i></div>';
   }
   var col=CATC[t.c]||'#8b97b3';
   var tags='';
