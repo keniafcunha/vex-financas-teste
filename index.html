@@ -139,3 +139,34 @@ h1,h2,h3{margin:0;letter-spacing:-.01em}
 </dialog>
 <div class="toast" id="toast"></div>
 <script>
+(function(){
+'use strict';
+var KEY='vex_financas_v1';
+var MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var ICONS={dashboard:"<rect x='3' y='3' width='7.5' height='9' rx='1.6'/><rect x='13.5' y='3' width='7.5' height='5.5' rx='1.6'/><rect x='13.5' y='11.5' width='7.5' height='9.5' rx='1.6'/><rect x='3' y='15' width='7.5' height='6' rx='1.6'/>",lancamentos:"<path d='M4 7h16M4 12h16M4 17h9'/><circle cx='18' cy='17' r='2'/>",cartoes:"<rect x='2.5' y='5' width='19' height='14' rx='2.6'/><path d='M2.5 10h19'/><path d='M6 15h4'/>",terceiros:"<circle cx='9' cy='8.5' r='3.2'/><path d='M2.8 19.5c.4-3 2.8-4.6 6.2-4.6s5.8 1.6 6.2 4.6'/><path d='M16 5.6a3 3 0 0 1 0 5.8M18.4 19.4c-.2-1.9-1-3.3-2.4-4'/>",metas:"<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='4.6'/><circle cx='12' cy='12' r='1' fill='currentColor' stroke='none'/>",orcamentos:"<path d='M3.5 8V6.6A1.6 1.6 0 0 1 5.1 5h11.3'/><rect x='3.5' y='8' width='17' height='11' rx='2.4'/><path d='M20.5 12h-4a2 2 0 0 0 0 4h4'/>",relatorios:"<path d='M3.5 20h17'/><path d='M6.5 20v-6M11 20V6M15.5 20v-9'/>",importacoes:"<path d='M12 15V4M12 4 8 8M12 4l4 4'/><path d='M4 16v2.4A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6V16'/>",contas:"<path d='M3 10 12 4l9 6'/><path d='M5.5 10v8M9.5 10v8M14.5 10v8M18.5 10v8'/><path d='M3.5 19.5h17'/>",config:"<circle cx='12' cy='12' r='3.1'/><path d='M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6'/>",menu:"<path d='M4 7h16M4 12h16M4 17h16'/>"};
+function svg(n){return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+(ICONS[n]||'')+"</svg>";}
+var PAGES=[{id:'dashboard',t:'Dashboard',ic:'dashboard'},{id:'lancamentos',t:'Lançamentos',ic:'lancamentos'},{id:'cartoes',t:'Cartões',ic:'cartoes'},{id:'terceiros',t:'Terceiros',ic:'terceiros'},{id:'metas',t:'Metas',ic:'metas'},{id:'orcamentos',t:'Orçamentos',ic:'orcamentos'},{id:'relatorios',t:'Relatórios',ic:'relatorios'},{id:'importacoes',t:'Importações',ic:'importacoes'},{id:'contas',t:'Contas',ic:'contas'},{id:'config',t:'Configurações',ic:'config'}];
+var DEMO={
+profile:{name:'Kenia Cunha'},
+period:'2026-12',
+accounts:[{id:'a1',name:'Conta Nubank',type:'Conta corrente',balance:4820.5},{id:'a2',name:'Itaú',type:'Conta corrente',balance:2350},{id:'a3',name:'Carteira',type:'Dinheiro',balance:180},{id:'a4',name:'Reserva CDB',type:'Investimento',balance:12400}],
+cards:[{id:'c1',name:'Nubank Ultravioleta',brand:'Mastercard',limit:12000,open:2184.37,due:'2026-12-28'},{id:'c2',name:'Itaú Click',brand:'Visa',limit:6000,open:764.9,due:'2027-01-05'},{id:'c3',name:'Mercado Pago',brand:'Mastercard',limit:3000,open:213.45,due:'2027-01-10'}],
+thirdParties:[{id:'t1',name:'Marina Souza',amount:320,note:'Almoço + ingressos'},{id:'t2',name:'João Pedro',amount:150,note:'Parcela do presente'},{id:'t3',name:'Carla Mendes',amount:89.9,note:'Farmácia'}],
+goals:[{id:'g1',name:'Reserva de emergência',target:20000,saved:12400},{id:'g2',name:'Viagem Chapada Diamantina',target:8000,saved:3200},{id:'g3',name:'Notebook novo',target:6000,saved:1850}],
+budgets:[{id:'b1',name:'Moradia',planned:2800,spent:2500},{id:'b2',name:'Alimentação',planned:1600,spent:1890},{id:'b3',name:'Transporte',planned:600,spent:420},{id:'b4',name:'Lazer',planned:400,spent:310},{id:'b5',name:'Saúde',planned:500,spent:260},{id:'b6',name:'Assinaturas',planned:150,spent:139}],
+transactions:[{id:'x1',date:'2026-12-22',desc:'Supermercado Pão de Açúcar',cat:'Alimentação',account:'Conta Nubank',type:'despesa',amount:412.3},{id:'x2',date:'2026-12-21',desc:'Salário — empresa',cat:'Salário',account:'Itaú',type:'receita',amount:6200},{id:'x3',date:'2026-12-20',desc:'Uber para reunião',cat:'Transporte',account:'Nubank Ultravioleta',type:'despesa',amount:34.9},{id:'x4',date:'2026-12-19',desc:'Netflix',cat:'Assinaturas',account:'Nubank Ultravioleta',type:'despesa',amount:44.9},{id:'x5',date:'2026-12-18',desc:'Aluguel',cat:'Moradia',account:'Itaú',type:'despesa',amount:1800},{id:'x6',date:'2026-12-17',desc:'Farmácia Drogasil',cat:'Saúde',account:'Conta Nubank',type:'despesa',amount:87.4},{id:'x7',date:'2026-12-15',desc:'Cinema com as meninas',cat:'Lazer',account:'Carteira',type:'despesa',amount:72},{id:'x8',date:'2026-12-14',desc:'Reembolso Marina',cat:'Outros',account:'Conta Nubank',type:'receita',amount:120},{id:'x9',date:'2026-12-12',desc:'Restaurante',cat:'Alimentação',account:'Nubank Ultravioleta',type:'despesa',amount:168.5},{id:'x10',date:'2026-12-10',desc:'Combustível',cat:'Transporte',account:'Itaú',type:'despesa',amount:210}]
+};
+var state=null;
+try{state=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){state=null;}
+if(!state||!state.transactions){state=JSON.parse(JSON.stringify(DEMO));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function fmtMoney(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function fmtDate(d){var p=String(d).split('-');return p[2]+'/'+p[1];}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function pctOf(a,b){return Math.min(100,Math.round(a/b*100));}
+function $(id){return document.getElementById(id);}
+var content=$('content'),nav=$('nav'),sidebar=$('sidebar'),overlay=$('overlay');
+function renderNav(cur){nav.innerHTML=PAGES.map(function(p){return '<a href="#/'+p.id+'" class="'+(p.id===cur?'active':'')+'">'+svg(p.ic)+'<span>'+p.t+'</span></a>';}).join('');}
+function head(title,sub){return '<div class="page-head"><div><h2 style="font-size:19px">'+title+'</h2><p>'+sub+'</p></div><button class="btn btn-soft" data-add>+ Lançamento</button></div>';}
+function tile(label,val,ic){return '<div class="card stat"><div class="stat-ic">'+svg(ic)+'</div><div class="stat-label">'+label+'</div><div class="stat-val">'+val+'</div></div>';}
+var V={};
