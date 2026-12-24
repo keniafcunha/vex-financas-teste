@@ -151,7 +151,9 @@ try{
   try{
    style();
    var root=document.getElementById('content'); if(!root)return;
-   var cRec=findCard(root,'Receitas vs Despesas'); if(!cRec)return;
+   var cRec=findCard(root,'Receitas vs Despesas');
+   if(!cRec){ try{root.style.removeProperty('padding-bottom');}catch(e){} return; }
+   try{root.style.setProperty('padding-bottom','0px','important');}catch(e){}
    var cCat=findCard(root,'Despesas por categoria');
    var cPlan=findCard(root,'Orçamento planejado vs realizado');
    var kpi=root.querySelector('.d27h')||root.querySelector('.d27g');
