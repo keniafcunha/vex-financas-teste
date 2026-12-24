@@ -1,0 +1,1 @@
+(function(){var M={money:'moneylaw',film:'movie',tv:'movie',pet:'paw',box:'pricetag',tag:'pricetag',food:'burger',work:'briefcase',water:'faucet',wrench:'tools',bus:'train',music:'headphone',star:'target',ball:'soccer'};var ch=false;(state.cats||[]).forEach(function(c){if(c.ic&&!VEXIC[c.ic]){c.ic=M[c.ic]||vexIconGuess(c.n);ch=true;}});if(ch)save();})();
