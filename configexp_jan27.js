@@ -48,17 +48,19 @@ try{
    (state.third||[]).forEach(function(x){h+='<tr><td>'+E(x.n)+'</td><td>'+(x.dir==='p'?'Eu devo':'Me deve')+'</td><td>'+E(x.note||'')+'</td><td>'+(x.ok?'Recebido':'Pendente')+'</td><td class="r">'+M(x.v)+'</td></tr>';});
    h+='</table>';
   }
-  h+='<script>window.onload=function(){setTimeout(function(){window.print();},350);}<'+'/script></body></html>';
+  h+='</body></html>';
   return h;
  }
  function openPdf(){
   var html=pdfHtml(),w=null;
   try{w=window.open('','_blank');}catch(e){w=null;}
-  if(w&&w.document){try{w.document.open();w.document.write(html);w.document.close();return;}catch(e){}}
+  if(w&&w.document){try{w.document.open();w.document.write(html);w.document.close();w.focus();setTimeout(function(){try{w.print();}catch(e){}},500);return;}catch(e){}}
   var f=document.createElement('iframe');
   f.style.cssText='position:fixed;left:-9999px;top:0;width:600px;height:800px;border:0';
   f.srcdoc=html;
+  f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}};
   document.body.appendChild(f);
+  setTimeout(function(){try{document.body.removeChild(f);}catch(e){}},10000);
  }
  function xlsHtml(){
   var rs=rows(),h='';
